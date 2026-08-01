@@ -1,0 +1,10 @@
+version = 1
+deep_timeout_seconds = 900
+
+[checks]
+deep = [
+  "devenv shell -- uv sync --locked",
+  "devenv shell -- uv run ruff check api.py sensevoice_service torchaudio tests",
+  "devenv shell -- uv run pytest -q",
+  "devenv shell -- uv run python -m compileall -q api.py model.py sensevoice_service torchaudio tests",
+]

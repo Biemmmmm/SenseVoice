@@ -1,0 +1,15 @@
+.devenv/
+.direnv/
+.git/
+.github/
+.pytest_cache/
+.ruff_cache/
+.venv/
+**/__pycache__/
+docs/
+runtime/llama.cpp/build/
+runtime/llama.cpp/tests/models/
+tests/
+*.md
+*.pyc
+*.wav

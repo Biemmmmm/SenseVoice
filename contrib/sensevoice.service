@@ -1,0 +1,17 @@
+[Unit]
+Description=SenseVoice CPU ASR Service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/code/SenseVoice
+Environment=SENSEVOICE_DEVICE=cpu
+Environment=SENSEVOICE_OFFLINE=1
+ExecStart=/run/current-system/sw/bin/devenv shell -- uv run uvicorn api:app --host 127.0.0.1 --port 50000
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=120
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target
