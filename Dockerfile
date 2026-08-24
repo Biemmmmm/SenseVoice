@@ -1,38 +1,29 @@
-# ======================================================
-#   FunASR SenseVoiceSmall Inference Server
-# ======================================================
-FROM pytorch/pytorch:2.3.1-cuda12.1-cudnn8-runtime
+FROM ghcr.io/astral-sh/uv:0.11.25 AS uv
+FROM python:3.12-slim
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-	ffmpeg libsndfile1 git && \
-	rm -rf /var/lib/apt/lists/*
+COPY --from=uv /uv /uvx /bin/
+
+ENV MODELSCOPE_CACHE=/models \
+    PATH=/app/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    SENSEVOICE_DEVICE=cpu \
+    SENSEVOICE_HOST=0.0.0.0 \
+    SENSEVOICE_PORT=50000 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
 
 WORKDIR /app
-RUN ls -la /app
-# Copy only requirements first
-COPY requirements.txt /app/
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
 
-# Install dependencies (cached if requirements.txt didn't change)
-RUN pip install --no-cache-dir -r requirements.txt
+COPY . ./
+RUN useradd --create-home --uid 10001 sensevoice \
+    && mkdir -p /models \
+    && chown -R sensevoice:sensevoice /models
 
-# Now copy the rest of your code
-COPY . /app
-
-
-# Optional: preload model weights during build (saves runtime download)
-# RUN python -c "from funasr import AutoModel; AutoModel(model='iic/SenseVoiceSmall')"
-
-# Expose FastAPI port
+USER sensevoice
 EXPOSE 50000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:50000/health', timeout=3)"]
 
-# Environment variables
-ENV SENSEVOICE_DEVICE=auto
-ENV PYTHONUNBUFFERED=1
-ENV MODELSCOPE_CACHE=/models
-
-# Create model cache directory (helps reuse between restarts)
-RUN mkdir -p /models
-
-# Start FastAPI app
 CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "50000"]

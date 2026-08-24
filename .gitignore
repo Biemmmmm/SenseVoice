@@ -23,3 +23,11 @@ emotion2vec*
 GPT-SoVITS*
 modelscope_models
 examples/aishell/llm_asr_nar/*
+.devenv/
+.devenv.flake.nix
+.direnv/
+.venv/
+.pytest_cache/
+.ruff_cache/
+runtime/llama.cpp/build/
+runtime/llama.cpp/tests/models/
